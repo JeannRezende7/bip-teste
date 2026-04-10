@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BIP — Gerenciamento de Benefícios</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f0f2f5;
+      color: #1a1a2e;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #16213e;
+      color: #fff;
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,.3);
+    }
+    header h1 { font-size: 1.3rem; font-weight: 600; }
+    header span { font-size: .85rem; opacity: .6; }
+
+    main { max-width: 1100px; margin: 2rem auto; padding: 0 1rem; }
+
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    @media(max-width: 700px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 2px 12px rgba(0,0,0,.07);
+    }
+    .card h2 { font-size: 1rem; font-weight: 600; margin-bottom: 1rem;
+               border-bottom: 2px solid #e2e6ea; padding-bottom: .5rem; }
+
+    label { display: block; font-size: .8rem; font-weight: 600;
+            color: #555; margin-bottom: .25rem; margin-top: .75rem; }
+    input, select {
+      width: 100%; padding: .5rem .75rem; border: 1px solid #d0d7de;
+      border-radius: 6px; font-size: .9rem; outline: none; transition: border .2s;
+    }
+    input:focus, select:focus { border-color: #0f3460; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: .4rem;
+      padding: .55rem 1.2rem; border: none; border-radius: 6px;
+      font-size: .875rem; font-weight: 600; cursor: pointer; transition: opacity .15s;
+      margin-top: 1rem;
+    }
+    .btn:hover { opacity: .85; }
+    .btn-primary  { background: #0f3460; color: #fff; }
+    .btn-success  { background: #198754; color: #fff; }
+    .btn-danger   { background: #dc3545; color: #fff; }
+    .btn-warning  { background: #ffc107; color: #212529; }
+    .btn-sm { padding: .3rem .7rem; font-size: .8rem; margin-top: 0; }
+
+    .alert {
+      padding: .75rem 1rem; border-radius: 6px; font-size: .875rem;
+      margin-bottom: 1rem; display: none;
+    }
+    .alert.show  { display: block; }
+    .alert-ok    { background: #d1e7dd; color: #0a3622; border: 1px solid #a3cfbb; }
+    .alert-err   { background: #f8d7da; color: #58151c; border: 1px solid #f1aeb5; }
+
+    table { width: 100%; border-collapse: collapse; font-size: .875rem; }
+    th { background: #f8f9fa; font-weight: 600; text-align: left;
+         padding: .6rem .75rem; border-bottom: 2px solid #dee2e6; }
+    td { padding: .55rem .75rem; border-bottom: 1px solid #f0f2f5; vertical-align: middle; }
+    tr:hover td { background: #f8f9fa; }
+    .badge {
+      display: inline-block; padding: .2rem .5rem; border-radius: 20px;
+      font-size: .75rem; font-weight: 600;
+    }
+    .badge-on  { background: #d1e7dd; color: #0a3622; }
+    .badge-off { background: #f8d7da; color: #58151c; }
+    .valor-cell { font-family: monospace; font-weight: 600; color: #0f3460; }
+    .actions { display: flex; gap: .4rem; }
+
+    .spinner {
+      display: inline-block; width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,.4); border-top-color: #fff;
+      border-radius: 50%; animation: spin .6s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    #empty-msg { text-align: center; color: #888; padding: 2rem;
+                 font-style: italic; display: none; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🏦 BIP — Benefícios</h1>
+  <span>Gerenciamento de Benefícios</span>
+</header>
+
+<main>
+  <!-- Alerts globais -->
+  <div id="alert-global" class="alert"></div>
+
+  <div class="grid">
+
+    <!-- ── Formulário Criar / Editar ───────────────────────────────────── -->
+    <div class="card">
+      <h2 id="form-title">➕ Novo Benefício</h2>
+
+      <div id="alert-form" class="alert"></div>
+
+      <input type="hidden" id="edit-id" />
+
+      <label for="f-nome">Nome *</label>
+      <input id="f-nome" placeholder="Ex: Vale Refeição" maxlength="100" />
+
+      <label for="f-desc">Descrição</label>
+      <input id="f-desc" placeholder="Descrição opcional" maxlength="255" />
+
+      <label for="f-valor">Valor (R$) *</label>
+      <input id="f-valor" type="number" step="0.01" min="0.01" placeholder="0.00" />
+
+      <label for="f-ativo">Status</label>
+      <select id="f-ativo">
+        <option value="true">Ativo</option>
+        <option value="false">Inativo</option>
+      </select>
+
+      <div style="display:flex; gap:.5rem; flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="submitForm()">
+          <span id="btn-save-txt">💾 Salvar</span>
+        </button>
+        <button class="btn btn-warning" onclick="resetForm()" style="margin-top:1rem;">
+          🔄 Limpar
+        </button>
+      </div>
+    </div>
+
+    <!-- ── Transferência ───────────────────────────────────────────────── -->
+    <div class="card">
+      <h2>💸 Transferência</h2>
+
+      <div id="alert-transfer" class="alert"></div>
+
+      <label for="t-from">Origem (ID)</label>
+      <input id="t-from" type="number" min="1" placeholder="ID do benefício origem" />
+
+      <label for="t-to">Destino (ID)</label>
+      <input id="t-to" type="number" min="1" placeholder="ID do benefício destino" />
+
+      <label for="t-amount">Valor (R$)</label>
+      <input id="t-amount" type="number" step="0.01" min="0.01" placeholder="0.00" />
+
+      <button class="btn btn-success" onclick="doTransfer()">
+        ➡️ Transferir
+      </button>
+    </div>
+
+  </div><!-- /grid -->
+
+  <!-- ── Tabela de Benefícios ─────────────────────────────────────────── -->
+  <div class="card" style="margin-top:1.5rem;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+      <h2 style="border:none; margin:0; padding:0;">📋 Benefícios Cadastrados</h2>
+      <button class="btn btn-primary btn-sm" onclick="loadBeneficios()">🔄 Atualizar</button>
+    </div>
+
+    <div id="empty-msg">Nenhum benefício cadastrado.</div>
+
+    <div style="overflow-x:auto;">
+      <table id="tbl">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nome</th>
+            <th>Descrição</th>
+            <th>Valor</th>
+            <th>Status</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="tbl-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  const API = 'http://localhost:8080/api/v1/beneficios';
+
+  // ── Utilitários ─────────────────────────────────────────────────────────────
+
+  function fmt(val) {
+    return Number(val).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  }
+
+  function showAlert(elId, msg, ok) {
+    const el = document.getElementById(elId);
+    el.textContent = msg;
+    el.className = `alert show ${ok ? 'alert-ok' : 'alert-err'}`;
+    setTimeout(() => el.classList.remove('show'), 4000);
+  }
+
+  async function request(method, url, body) {
+    const opts = {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+    };
+    if (body !== undefined) opts.body = JSON.stringify(body);
+    const res = await fetch(url, opts);
+    if (res.status === 204) return null;
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const msg = data.message || data.error || JSON.stringify(data);
+      throw new Error(msg);
+    }
+    return data;
+  }
+
+  // ── Carregar lista ──────────────────────────────────────────────────────────
+
+  async function loadBeneficios() {
+    try {
+      const list = await request('GET', API);
+      const tbody = document.getElementById('tbl-body');
+      const empty = document.getElementById('empty-msg');
+      tbody.innerHTML = '';
+
+      if (!list || list.length === 0) {
+        empty.style.display = 'block';
+        document.getElementById('tbl').style.display = 'none';
+        return;
+      }
+
+      empty.style.display = 'none';
+      document.getElementById('tbl').style.display = 'table';
+
+      list.forEach(b => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${b.id}</td>
+          <td>${escHtml(b.nome)}</td>
+          <td>${escHtml(b.descricao || '—')}</td>
+          <td class="valor-cell">${fmt(b.valor)}</td>
+          <td><span class="badge ${b.ativo ? 'badge-on' : 'badge-off'}">${b.ativo ? 'Ativo' : 'Inativo'}</span></td>
+          <td>
+            <div class="actions">
+              <button class="btn btn-warning btn-sm" onclick="editItem(${b.id})">✏️ Editar</button>
+              <button class="btn btn-danger  btn-sm" onclick="deleteItem(${b.id}, '${escHtml(b.nome)}')">🗑️</button>
+            </div>
+          </td>`;
+        tbody.appendChild(tr);
+      });
+    } catch (e) {
+      showAlert('alert-global', '❌ Erro ao carregar: ' + e.message, false);
+    }
+  }
+
+  function escHtml(s) {
+    return String(s)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // ── Formulário Criar / Editar ───────────────────────────────────────────────
+
+  function resetForm() {
+    document.getElementById('edit-id').value   = '';
+    document.getElementById('f-nome').value    = '';
+    document.getElementById('f-desc').value    = '';
+    document.getElementById('f-valor').value   = '';
+    document.getElementById('f-ativo').value   = 'true';
+    document.getElementById('form-title').textContent = '➕ Novo Benefício';
+    document.getElementById('btn-save-txt').textContent = '💾 Salvar';
+  }
+
+  async function editItem(id) {
+    try {
+      const b = await request('GET', `${API}/${id}`);
+      document.getElementById('edit-id').value  = b.id;
+      document.getElementById('f-nome').value   = b.nome;
+      document.getElementById('f-desc').value   = b.descricao || '';
+      document.getElementById('f-valor').value  = b.valor;
+      document.getElementById('f-ativo').value  = String(b.ativo);
+      document.getElementById('form-title').textContent  = `✏️ Editando #${b.id}`;
+      document.getElementById('btn-save-txt').textContent = '💾 Atualizar';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (e) {
+      showAlert('alert-form', '❌ ' + e.message, false);
+    }
+  }
+
+  async function submitForm() {
+    const id    = document.getElementById('edit-id').value;
+    const nome  = document.getElementById('f-nome').value.trim();
+    const desc  = document.getElementById('f-desc').value.trim();
+    const valor = parseFloat(document.getElementById('f-valor').value);
+    const ativo = document.getElementById('f-ativo').value === 'true';
+
+    if (!nome) { showAlert('alert-form', '⚠️ Nome é obrigatório.', false); return; }
+    if (!valor || valor <= 0) { showAlert('alert-form', '⚠️ Valor deve ser positivo.', false); return; }
+
+    const payload = { nome, descricao: desc || null, valor, ativo };
+
+    try {
+      if (id) {
+        await request('PUT', `${API}/${id}`, payload);
+        showAlert('alert-form', '✅ Benefício atualizado com sucesso!', true);
+      } else {
+        await request('POST', API, payload);
+        showAlert('alert-form', '✅ Benefício criado com sucesso!', true);
+      }
+      resetForm();
+      loadBeneficios();
+    } catch (e) {
+      showAlert('alert-form', '❌ ' + e.message, false);
+    }
+  }
+
+  async function deleteItem(id, nome) {
+    if (!confirm(`Remover "${nome}" (ID: ${id})?`)) return;
+    try {
+      await request('DELETE', `${API}/${id}`);
+      showAlert('alert-global', `✅ Benefício "${nome}" removido.`, true);
+      loadBeneficios();
+    } catch (e) {
+      showAlert('alert-global', '❌ ' + e.message, false);
+    }
+  }
+
+  // ── Transferência ───────────────────────────────────────────────────────────
+
+  async function doTransfer() {
+    const fromId = parseInt(document.getElementById('t-from').value);
+    const toId   = parseInt(document.getElementById('t-to').value);
+    const amount = parseFloat(document.getElementById('t-amount').value);
+
+    if (!fromId || !toId) { showAlert('alert-transfer', '⚠️ Informe os IDs de origem e destino.', false); return; }
+    if (fromId === toId)  { showAlert('alert-transfer', '⚠️ Origem e destino devem ser diferentes.', false); return; }
+    if (!amount || amount <= 0) { showAlert('alert-transfer', '⚠️ Valor deve ser positivo.', false); return; }
+
+    try {
+      await request('POST', `${API}/transfer`, { fromId, toId, amount });
+      showAlert('alert-transfer', `✅ Transferência de ${fmt(amount)} realizada com sucesso!`, true);
+      document.getElementById('t-from').value   = '';
+      document.getElementById('t-to').value     = '';
+      document.getElementById('t-amount').value = '';
+      loadBeneficios();
+    } catch (e) {
+      showAlert('alert-transfer', '❌ ' + e.message, false);
+    }
+  }
+
+  // ── Init ────────────────────────────────────────────────────────────────────
+  loadBeneficios();
+</script>
+</body>
+</html>

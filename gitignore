@@ -1,0 +1,37 @@
+# ── Maven ─────────────────────────────────────────────
+target/
+*.jar
+*.war
+*.ear
+*.class
+
+# ── IDE ───────────────────────────────────────────────
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+
+# ── Spring Boot ───────────────────────────────────────
+*.log
+logs/
+spring-shell.log
+
+# ── Sistema Operacional ───────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Variáveis de ambiente / segredos ──────────────────
+.env
+.env.*
+application-local.properties
+application-prod.properties
+
+# ── Cobertura de testes ───────────────────────────────
+.jacoco/
+jacoco.exec

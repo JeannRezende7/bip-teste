@@ -1,0 +1,11 @@
+D:\bip-teste\backend-module\src\main\java\com\example\backend\controller\BeneficioController.java
+D:\bip-teste\backend-module\src\main\java\com\example\backend\dto\TransferRequest.java
+D:\bip-teste\backend-module\src\main\java\com\example\backend\config\OpenApiConfig.java
+D:\bip-teste\backend-module\src\main\java\com\example\backend\dto\BeneficioDto.java
+D:\bip-teste\backend-module\src\main\java\com\example\backend\entity\Beneficio.java
+D:\bip-teste\backend-module\src\main\java\com\example\backend\service\BeneficioService.java
+D:\bip-teste\backend-module\src\main\java\com\example\backend\BackendApplication.java
+D:\bip-teste\backend-module\src\main\java\com\example\backend\exception\InsufficientBalanceException.java
+D:\bip-teste\backend-module\src\main\java\com\example\backend\exception\BeneficioNotFoundException.java
+D:\bip-teste\backend-module\src\main\java\com\example\backend\exception\GlobalExceptionHandler.java
+D:\bip-teste\backend-module\src\main\java\com\example\backend\repository\BeneficioRepository.java

@@ -1,0 +1,11 @@
+com\example\backend\controller\BeneficioController.class
+com\example\backend\entity\Beneficio.class
+com\example\backend\repository\BeneficioRepository.class
+com\example\backend\service\BeneficioService.class
+com\example\backend\BackendApplication.class
+com\example\backend\dto\BeneficioDto.class
+com\example\backend\dto\TransferRequest.class
+com\example\backend\exception\InsufficientBalanceException.class
+com\example\backend\exception\BeneficioNotFoundException.class
+com\example\backend\exception\GlobalExceptionHandler.class
+com\example\backend\config\OpenApiConfig.class
